@@ -14,12 +14,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================
     // 2. CAPTURA DE ELEMENTOS DO DOM
     // ==========================================
-    
-    // Listas na tela principal
     const listaIp = document.getElementById('lista-atalhos-ip');
     const listaServico = document.getElementById('lista-atalhos-servico');
 
-    // Elementos do Modal de IP
+    // Modal IP
     const modalIp = document.getElementById('modal-ip');
     const tituloModalIp = document.getElementById('titulo-modal-ip');
     const formIp = document.getElementById('form-ip');
@@ -27,24 +25,21 @@ document.addEventListener('DOMContentLoaded', () => {
     const inputNomeIp = document.getElementById('nome_ip');
     const inputEnderecoIp = document.getElementById('endereco_ip');
 
-    // Elementos do Modal de Serviço
+    // Modal Serviço
     const modalServico = document.getElementById('modal-servico');
     const tituloModalServico = document.getElementById('titulo-modal-servico');
     const formServico = document.getElementById('form-servico');
-    const inputIdServico = document.getElementById('id_servico');
-    const inputNomeServico = document.getElementById('nome_servico');
-    const inputIpServico = document.getElementById('ip_servico') || document.getElementById('ip_serviço'); // Fallback caso ainda tenha o 'ç' no HTML
-    const inputPortaServico = document.getElementById('porta_servico');
-    const selectProtocoloServico = document.getElementById('protocolo_servico');
-    const selectChainServico = document.getElementById('chain_servico');
-    const divCampoIpInterno = document.getElementById('campo-ip-interno-modal');
-    const inputIpInternoServico = document.getElementById('ip_interno_servico');
+    const inputIdService = document.getElementById('id_service');
+    const inputNomeService = document.getElementById('nome_service');
+    const inputPortService = document.getElementById('port_service');
+    const selectProtocolService = document.getElementById('protocol_service');
+    const selectChainService = document.getElementById('chain_service');
+    const inputIpService = document.getElementById('ip_service');
+    const inputAllowedService = document.getElementById('allowed_service');
 
     // ==========================================
-    // 3. CONTROLE DE ABERTURA E FECHAMENTO DOS MODAIS
+    // 3. CONTROLE DOS MODAIS
     // ==========================================
-
-    // Abrir Modal IP (Modo Criação)
     document.getElementById('btn-abrir-modal-ip').addEventListener('click', () => {
         formIp.reset();
         inputIdIp.value = '';
@@ -53,43 +48,26 @@ document.addEventListener('DOMContentLoaded', () => {
         inputNomeIp.focus();
     });
 
-    // Fechar Modal IP
     document.getElementById('btn-fechar-modal-ip').addEventListener('click', () => {
         modalIp.classList.add('hidden');
     });
 
-    // Abrir Modal Serviço (Modo Criação)
     document.getElementById('btn-abrir-modal-servico').addEventListener('click', () => {
         formServico.reset();
-        inputIdServico.value = '';
+        inputIdService.value = '';
+        inputAllowedService.value = 'any'; // Padrão seguro
         tituloModalServico.textContent = 'Cadastrar Atalho de Serviço';
-        divCampoIpInterno.classList.add('hidden'); // Garante que comece escondido (padrão INPUT)
-        inputIpInternoServico.required = false;
         modalServico.classList.remove('hidden');
-        inputNomeServico.focus();
+        inputNomeService.focus();
     });
 
-    // Fechar Modal Serviço
     document.getElementById('btn-fechar-modal-servico').addEventListener('click', () => {
         modalServico.classList.add('hidden');
-    });
-
-    // Dinâmica da Chain (INPUT vs FORWARD) dentro do Modal de Serviço
-    selectChainServico.addEventListener('change', (e) => {
-        if (e.target.value === 'FORWARD') {
-            divCampoIpInterno.classList.remove('hidden');
-            inputIpInternoServico.required = true;
-        } else {
-            divCampoIpInterno.classList.add('hidden');
-            inputIpInternoServico.required = false;
-            inputIpInternoServico.value = '';
-        }
     });
 
     // ==========================================
     // 4. LISTAGEM DE ATALHOS (GET)
     // ==========================================
-
     async function carregarAtalhosIP() {
         try {
             listaIp.innerHTML = '<p class="text-gray-500 italic text-sm">Carregando atalhos de IP...</p>';
@@ -116,16 +94,11 @@ document.addEventListener('DOMContentLoaded', () => {
                         <div class="text-sm text-gray-600 font-mono">${item.meta.ip_atalho_ip}</div>
                     </div>
                     <div class="flex items-center gap-2">
-                        <button class="btn-editar text-blue-600 hover:bg-blue-100 p-2 rounded-full transition-colors" title="Editar IP">
-                            ✏️
-                        </button>
-                        <button class="btn-deletar text-red-600 hover:bg-red-100 p-2 rounded-full transition-colors" title="Excluir IP">
-                            🗑️
-                        </button>
+                        <button class="btn-editar text-blue-600 hover:bg-blue-100 p-2 rounded-full transition-colors" title="Editar IP">✏️</button>
+                        <button class="btn-deletar text-red-600 hover:bg-red-100 p-2 rounded-full transition-colors" title="Excluir IP">🗑️</button>
                     </div>
                 `;
 
-                // Evento Editar IP
                 card.querySelector('.btn-editar').addEventListener('click', () => {
                     inputIdIp.value = item.id;
                     inputNomeIp.value = item.meta.nome_atalho_ip;
@@ -134,7 +107,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     modalIp.classList.remove('hidden');
                 });
 
-                // Evento Deletar IP
                 card.querySelector('.btn-deletar').addEventListener('click', () => {
                     deletarRegistro('atalho_ip', item.id, card, listaIp, 'IP');
                 });
@@ -150,7 +122,8 @@ document.addEventListener('DOMContentLoaded', () => {
     async function carregarAtalhosServico() {
         try {
             listaServico.innerHTML = '<p class="text-gray-500 italic text-sm">Carregando atalhos de Serviços...</p>';
-            const response = await fetch(`${BASE_URL}/atalho_servico/usuario/${userId}`);
+            // Aponta para o endpoint em inglês: /atalho_service/usuario/{id}
+            const response = await fetch(`${BASE_URL}/atalho_service/usuario/${userId}`);
             if (!response.ok) throw new Error('Erro ao buscar Serviços');
 
             const dados = await response.json();
@@ -162,60 +135,44 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             dados.forEach(item => {
-                if (!item.meta || !item.meta.nome_atalho_servico) return;
+                if (!item.meta || !item.meta.nome_atalho_service) return;
 
                 const m = item.meta;
-                const detalheChain = m.chain_atalho_servico === 'FORWARD' 
-                    ? `FORWARD &rarr; ${m.ip_interno_atalho_servico || m.ip_atalho_servico}` 
-                    : `INPUT (${m.ip_atalho_servico || 'Firewall'})`;
+                const portaTexto = m.port_atalho_service ? `${m.port_atalho_service}/${(m.protocol_atalho_service || 'tcp').toUpperCase()}` : '';
+                const chainTexto = m.chain_atalho_service ? `| ${m.chain_atalho_service}` : '';
+                const ipTexto = m.ip_atalho_service ? `(${m.ip_atalho_service})` : '';
 
                 const card = document.createElement('div');
                 card.className = 'flex justify-between items-center p-3 border border-gray-200 rounded-lg hover:bg-purple-50/40 transition-colors';
                 
                 card.innerHTML = `
                     <div>
-                        <div class="font-bold text-purple-700">${m.nome_atalho_servico}</div>
+                        <div class="font-bold text-purple-700">${m.nome_atalho_service}</div>
                         <div class="text-xs text-gray-600 font-mono mt-0.5">
-                            Porta <span class="font-semibold">${m.porta_atalho_servico}/${m.protocolo_atalho_servico.toUpperCase()}</span> | ${detalheChain}
+                            ${portaTexto} ${chainTexto} ${ipTexto}
                         </div>
                     </div>
                     <div class="flex items-center gap-2">
-                        <button class="btn-editar text-purple-600 hover:bg-purple-100 p-2 rounded-full transition-colors" title="Editar Serviço">
-                            ✏️
-                        </button>
-                        <button class="btn-deletar text-red-600 hover:bg-red-100 p-2 rounded-full transition-colors" title="Excluir Serviço">
-                            🗑️
-                        </button>
+                        <button class="btn-editar text-purple-600 hover:bg-purple-100 p-2 rounded-full transition-colors" title="Editar Serviço">✏️</button>
+                        <button class="btn-deletar text-red-600 hover:bg-red-100 p-2 rounded-full transition-colors" title="Excluir Serviço">🗑️</button>
                     </div>
                 `;
 
-                // Evento Editar Serviço
                 card.querySelector('.btn-editar').addEventListener('click', () => {
-                    inputIdServico.value = item.id;
-                    inputNomeServico.value = m.nome_atalho_servico;
-                    if (inputIpServico) inputIpServico.value = m.ip_atalho_servico || '';
-                    inputPortaServico.value = m.porta_atalho_servico;
-                    selectProtocoloServico.value = m.protocolo_atalho_servico;
-                    selectChainServico.value = m.chain_atalho_servico;
-
-                    // Ajusta visibilidade do IP Interno conforme a Chain salva
-                    if (m.chain_atalho_servico === 'FORWARD') {
-                        divCampoIpInterno.classList.remove('hidden');
-                        inputIpInternoServico.required = true;
-                        inputIpInternoServico.value = m.ip_interno_atalho_servico || '';
-                    } else {
-                        divCampoIpInterno.classList.add('hidden');
-                        inputIpInternoServico.required = false;
-                        inputIpInternoServico.value = '';
-                    }
+                    inputIdService.value = item.id;
+                    inputNomeService.value = m.nome_atalho_service || '';
+                    inputPortService.value = m.port_atalho_service || '';
+                    selectProtocolService.value = m.protocol_atalho_service || 'tcp';
+                    selectChainService.value = m.chain_atalho_service || 'INPUT';
+                    inputIpService.value = m.ip_atalho_service || '';
+                    inputAllowedService.value = m.allowed_atalho_service || 'any';
 
                     tituloModalServico.textContent = 'Editar Atalho de Serviço';
                     modalServico.classList.remove('hidden');
                 });
 
-                // Evento Deletar Serviço
                 card.querySelector('.btn-deletar').addEventListener('click', () => {
-                    deletarRegistro('atalho_servico', item.id, card, listaServico, 'serviço');
+                    deletarRegistro('atalho_service', item.id, card, listaServico, 'serviço');
                 });
 
                 listaServico.appendChild(card);
@@ -229,13 +186,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================
     // 5. SALVAR / ATUALIZAR (POST & PUT)
     // ==========================================
-
-    // Submit do Formulário de IP
     formIp.addEventListener('submit', async (e) => {
         e.preventDefault();
         
         const id = inputIdIp.value;
-        const nomeLimpo = inputNomeIp.value.trim().replace(/\s+/g, '_'); // Garante que não tenha espaços
+        const nomeLimpo = inputNomeIp.value.trim().replace(/\s+/g, '_');
         
         const payload = {
             user_id: userId,
@@ -243,7 +198,7 @@ document.addEventListener('DOMContentLoaded', () => {
             conteudo: 'Atalho pessoal de endereço IP',
             nome_atalho_ip: nomeLimpo,
             ip_atalho_ip: inputEnderecoIp.value.trim(),
-            escopo_atalho_ip: 0 // Fixo como Pessoal (0)
+            escopo_atalho_ip: 0
         };
 
         const url = id ? `${BASE_URL}/atalho_ip/${id}` : `${BASE_URL}/atalho_ip`;
@@ -266,28 +221,27 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Submit do Formulário de Serviço
     formServico.addEventListener('submit', async (e) => {
         e.preventDefault();
 
-        const id = inputIdServico.value;
-        const nomeLimpo = inputNomeServico.value.trim().replace(/\s+/g, '_');
-        const chain = selectChainServico.value;
+        const id = inputIdService.value;
+        const nomeLimpo = inputNomeService.value.trim().replace(/\s+/g, '_');
 
+        // Chaves exatas do seu arquivo atalho_service_create.php
         const payload = {
             user_id: userId,
             titulo: nomeLimpo,
             conteudo: 'Atalho pessoal de serviço de rede',
-            nome_atalho_servico: nomeLimpo,
-            ip_atalho_servico: inputIpServico ? inputIpServico.value.trim() : '',
-            porta_atalho_servico: parseInt(inputPortaServico.value, 10),
-            protocolo_atalho_servico: selectProtocoloServico.value,
-            chain_atalho_servico: chain,
-            ip_interno_atalho_servico: chain === 'FORWARD' ? inputIpInternoServico.value.trim() : null,
-            escopo_atalho_servico: 0 // Fixo como Pessoal (0)
+            nome_atalho_service: nomeLimpo,
+            ip_atalho_service: inputIpService.value.trim(),
+            escopo_atalho_service: 0,
+            port_atalho_service: parseInt(inputPortService.value, 10),
+            chain_atalho_service: selectChainService.value,
+            protocol_atalho_service: selectProtocolService.value,
+            allowed_atalho_service: inputAllowedService.value.trim()
         };
 
-        const url = id ? `${BASE_URL}/atalho_servico/${id}` : `${BASE_URL}/atalho_servico`;
+        const url = id ? `${BASE_URL}/atalho_service/${id}` : `${BASE_URL}/atalho_service`;
         const method = id ? 'PUT' : 'POST';
 
         try {
@@ -310,7 +264,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================
     // 6. DELETAR REGISTRO GENÉRICO (DELETE)
     // ==========================================
-
     async function deletarRegistro(endpoint, id, elementoCard, containerLista, nomeTipo) {
         if (!confirm(`Deseja realmente excluir este atalho de ${nomeTipo}?`)) return;
 
