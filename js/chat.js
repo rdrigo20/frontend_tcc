@@ -19,6 +19,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnEnviar = document.getElementById('btn-enviar');
     const jsonViewer = document.getElementById('json-viewer'); // <--- NOVO: Captura a tela preta do JSON
 
+                        //novidade!!!!!!!!!!!
+    // Adicione junto com a captura dos elementos no topo do DOMContentLoaded:
+    const btnIrResultado = document.getElementById('btn-ir-resultado');
+
+    // Evento de clique que leva para a tela de compilação com o ID da sessão atual
+    btnIrResultado.addEventListener('click', () => {
+        if (!idConversaReal) return;
+        window.location.href = `resultado.html?id=${idConversaReal}`;
+    });
+                        //novidade!!!!!!!!!!!
+
     // Variável crucial que guardará a memória do chat (ID no banco)
     let idConversaReal = null; 
 
@@ -53,6 +64,9 @@ document.addEventListener('DOMContentLoaded', () => {
             
             // Guarda o ID que o WordPress gerou para mantermos a memória nas próximas requisições
             idConversaReal = data.conversa_id; 
+
+                        //novidade!!!!!!!!
+            btnIrResultado.disabled = false;
 
             // Limpa o aviso de "Conectando..." do HTML
             chatMessages.innerHTML = '';
@@ -269,7 +283,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Restaura o ID para que as novas mensagens sobrescrevam o mesmo JSON
             idConversaReal = data.id;
-
+            if (btnIrResultado) btnIrResultado.disabled = false; // <--- ADICIONE ESTA LINHA
             // Limpa o "Conectando..." da tela
             chatMessages.innerHTML = '';
             

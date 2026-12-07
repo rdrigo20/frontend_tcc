@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compilador IPTables - Resultado</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-800 flex flex-col min-h-screen">
+
+    <!-- Cabeçalho -->
+    <header class="bg-gray-900 text-white px-6 py-4 flex justify-between items-center shadow-md">
+        <div>
+            <h1 class="text-xl font-bold">Compilador de Regras IPTables</h1>
+            <p id="subtitulo-conversa" class="text-xs text-gray-400 mt-0.5">Carregando sessão...</p>
+        </div>
+        <div class="flex items-center gap-4">
+            <!-- O href será atualizado via JS para manter o ?id= da conversa -->
+            <a id="link-voltar-chat" href="chat.html" class="bg-gray-800 hover:bg-gray-700 text-gray-200 px-3 py-1.5 rounded text-sm font-medium transition-colors">
+                &larr; Voltar ao Chat
+            </a>
+            <a href="dashboard.html" class="text-gray-400 hover:text-white text-sm font-medium transition-colors">
+                Painel
+            </a>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="w-full max-w-7xl mx-auto p-4 flex-1 flex flex-col lg:flex-row gap-6 mt-2">
+
+        <!-- ========================================== -->
+        <!-- COLUNA ESQUERDA: AUDITORIA DE REGEX (1/3) -->
+        <!-- ========================================== -->
+        <div class="w-full lg:w-1/3 bg-white border border-gray-200 rounded-lg shadow-sm flex flex-col h-[80vh]">
+            <div class="bg-gray-50 border-b border-gray-200 px-4 py-3 rounded-t-lg flex justify-between items-center">
+                <h2 class="text-sm font-bold text-gray-700">Auditoria Sintática (Regex)</h2>
+                <span id="badge-status" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-gray-200 text-gray-700">
+                    Analisando...
+                </span>
+            </div>
+
+            <!-- Lista de verificações de Regex -->
+            <div id="lista-validacoes" class="flex-1 p-4 overflow-y-auto flex flex-col gap-2.5 text-sm">
+                <p class="text-gray-500 italic">Iniciando análise do JSON...</p>
+            </div>
+
+            <!-- Botão para baixar o JSON bruto (útil para testar no compilador C++ no WSL) -->
+            <div class="p-3 bg-gray-50 border-t border-gray-200 rounded-b-lg">
+                <button id="btn-baixar-json" disabled
+                        class="w-full bg-gray-200 hover:bg-gray-300 disabled:opacity-50 text-gray-800 font-semibold py-2 px-4 rounded text-xs transition-colors">
+                    Baixar JSON Bruto (config.json)
+                </button>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- COLUNA DIREITA: SCRIPT BASH COMPILADO (2/3) -->
+        <!-- ========================================== -->
+        <div class="w-full lg:w-2/3 bg-gray-900 border border-gray-700 rounded-lg shadow-sm flex flex-col h-[80vh]">
+            <div class="bg-gray-800 border-b border-gray-700 px-4 py-3 rounded-t-lg flex justify-between items-center">
+                <h2 class="text-sm font-semibold text-green-400 font-mono">firewall.sh (Saída Compilada)</h2>
+                
+                <div class="flex gap-2">
+                    <button id="btn-copiar-script" disabled
+                            class="bg-gray-700 hover:bg-gray-600 disabled:opacity-40 text-white text-xs font-semibold py-1.5 px-3 rounded transition-colors">
+                        Copiar Script
+                    </button>
+                    <button id="btn-baixar-script" disabled
+                            class="bg-green-600 hover:bg-green-700 disabled:opacity-40 text-white text-xs font-bold py-1.5 px-3 rounded transition-colors">
+                        Baixar firewall.sh
+                    </button>
+                </div>
+            </div>
+
+            <!-- Terminal onde o script final aparece -->
+            <div class="flex-1 p-4 overflow-y-auto">
+                <pre><code id="script-output" class="text-xs sm:text-sm text-green-300 font-mono whitespace-pre-wrap">Aguardando validação...</code></pre>
+            </div>
+        </div>
+
+    </main>
+
+    <script src="js/resultado.js"></script>
+</body>
+</html>

@@ -55,21 +55,31 @@
         <!-- ========================================== -->
         <!-- COLUNA 2: VISUALIZADOR JSON (Ocupa 1/3 do espaço) -->
         <!-- ========================================== -->
+        <!-- ========================================== -->
+        <!-- COLUNA 2: VISUALIZADOR JSON (Ocupa 1/3 do espaço) -->
+        <!-- ========================================== -->
         <div class="bg-gray-900 border border-gray-700 rounded-lg shadow-sm flex flex-col h-[80vh] w-full md:w-1/3">
             
             <!-- Título da Área do JSON -->
             <div class="bg-gray-800 border-b border-gray-700 px-4 py-3 rounded-t-lg flex justify-between items-center">
                 <h2 class="text-sm font-semibold text-green-400">Configuração em Tempo Real</h2>
-                <!-- Um ícone de código só pra enfeitar -->
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
                 </svg>
             </div>
 
-            <!-- Onde o JSON vai ser injetado. Usamos <pre> e <code> para manter a formatação do código intacta -->
+            <!-- Área do código JSON -->
             <div class="flex-1 p-4 overflow-y-auto">
-                <!-- text-xs para caber melhor na tela, text-green-300 para visual hacker -->
                 <pre><code id="json-viewer" class="text-xs text-green-300 font-mono whitespace-pre-wrap">Aguardando inicialização da rede...</code></pre>
+            </div>
+
+            <!-- NOVO: Rodapé com o botão para ir à tela de compilação -->
+            <div class="bg-gray-800 border-t border-gray-700 p-3 rounded-b-lg">
+                <button id="btn-ir-resultado" disabled
+                        class="w-full bg-green-600 hover:bg-green-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white font-bold py-2.5 px-4 rounded-lg transition-colors flex items-center justify-center gap-2 text-sm shadow">
+                    <span>Validar e Compilar IPTables</span>
+                    <span>&rarr;</span>
+                </button>
             </div>
         </div>
 
